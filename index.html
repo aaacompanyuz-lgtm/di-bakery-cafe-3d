@@ -430,7 +430,7 @@ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);composer
 async function load(){
   const bar=document.querySelector('#bar i'),lt=document.getElementById('lt');
   const res=await fetch('model.glb');if(!res.ok)throw new Error('HTTP '+res.status);const total=+res.headers.get('content-length')||0;const rd=res.body.getReader();const chunks=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;lt.textContent=(got/1048576).toFixed(1)+(total?' из '+(total/1048576).toFixed(1):'')+' МБ';if(total)bar.style.width=(got/total*100)+'%';}
+  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;const t=total>=got?total:7.3*1048576;lt.textContent=Math.min(99,got/t*100).toFixed(0)+'%';bar.style.width=Math.min(99,got/t*100)+'%';}
   const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length;}
   lt.textContent='Собираем зал…';
   try{await document.fonts.load('600 120px "Playfair Display"');}catch(e){}
